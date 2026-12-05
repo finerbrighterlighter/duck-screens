@@ -11,3 +11,4 @@ __pycache__/
 # Local only: owner notes and machine-specific jobs.
 notes/
 wallpapers/ops/
+saver/web/
