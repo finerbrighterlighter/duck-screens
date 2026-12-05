@@ -36,7 +36,7 @@ def main():
                         "<title>Duck screensavers</title>\n"
                         '<meta name="description" content="23 screensaver modes made from the duck mascot kit: '
                         'duck modes, classic Windows homages and classic Mac OS X homages.">\n'
-                        '<meta name="viewport" content="width=device-width, initial-scale=1">')
+                        )
     (OUT / "animation.html").write_text(page)
     raw = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     gz = sum(len(gzip.compress(p.read_bytes(), 9)) for p in OUT.rglob("*") if p.is_file())

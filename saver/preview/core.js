@@ -108,6 +108,12 @@ const Saver = (() => {
       #ctl .name { padding: 0 6px 0 4px; white-space: nowrap; }
       @media (max-width: 640px) {
         #ctl { left: 50%; right: auto; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); }
+      }
+      /* Touch screens: lift the bar above a browser's bottom bar (iPhone Safari's tab bar floats over the page) */
+      @media (pointer: coarse) {
+        #ctl { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); }
+      }
+      @media (max-width: 640px) {
         #ctl .name, #ctl .sep.n { display: none; }
         #ctl button { padding: 0 7px; height: 36px; }
       }
