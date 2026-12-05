@@ -7,7 +7,8 @@
 //      ?clean=1 (no label, no controls: for a real screensaver)
 // A mode joins a set with def.set ("duck" when not given).
 // Controls: a bar with set, previous, pause, next and speed; it shows on mouse move or tap and hides
-// after 3 s. Keys: left/right arrow mode, space pause, F speed (1x, 2x, 4x), 1 2 3 set (Duck, Windows, Mac).
+// after 3 s. Keys: left/right arrow mode, space pause, F speed (1x, 2x, 4x), L hold (stay on this mode),
+// 1 2 3 set (Duck, Windows, Mac). ?hold=1 starts in hold.
 const Saver = (() => {
   const modes = [];
   const byName = {};
@@ -18,6 +19,8 @@ const Saver = (() => {
   const ICONS = {};
   let stage, hud, ui, idx = 0, cur = null, paused = false, switching = false;
   let set = ({ windows: "classic" })[q.get("set")] || q.get("set") || "duck", speed = 1, vt = 0, last = 0;
+  // hold: stay on the current mode (it keeps animating); only the automatic switch to the next mode stops
+  let hold = q.get("hold") === "1";
 
   function mode(name, def) { def.name = name; modes.push(def); byName[name] = def; }
 
@@ -69,6 +72,12 @@ const Saver = (() => {
   }
 
   function togglePause() { paused = !paused; paint(); }
+  function toggleHold() {
+    hold = !hold;
+    if (hold) q.set("hold", "1"); else q.delete("hold");
+    history.replaceState(null, "", "?" + q.toString());
+    paint();
+  }
   function cycleSpeed() { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; paint(); }
 
   // Virtual time: real frame time × speed, so pause and fast forward never jump.
@@ -85,7 +94,7 @@ const Saver = (() => {
       hud.textContent = `${cur.name}: ${e.message}`;
       console.error(e);
     }
-    if (!q.get("mode") && vt > (cur.seconds || 30)) next();
+    if (!hold && !q.get("mode") && vt > (cur.seconds || 30)) next();
   }
 
   // ---------- controls ----------
@@ -102,6 +111,7 @@ const Saver = (() => {
                     justify-content: center; -webkit-tap-highlight-color: transparent; }
       #ctl button:hover { color: #f2f2f2; }
       #ctl button.on { color: #f2f2f2; text-decoration: underline; text-underline-offset: 5px; }
+      #ctl button[data-a="hold"].on { background: rgba(255,255,255,.14); border-radius: 7px; }
       #ctl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6;
                  stroke-linecap: round; stroke-linejoin: round; }
       #ctl .sep { width: 1px; height: 14px; background: rgba(255,255,255,.16); margin: 0 4px; }
@@ -126,6 +136,7 @@ const Saver = (() => {
     ICONS.next = icon('<path d="M12 3v10M4 3.5 10 8l-6 4.5"/>');
     ICONS.pause = icon('<path d="M5.5 3.5v9M10.5 3.5v9"/>');
     ICONS.play = icon('<path d="M5 3.5v9l7.5-4.5z"/>');
+    ICONS.hold = icon('<path d="M3 6.5V5.5a2 2 0 0 1 2-2h7.5M10.5 1.5l2 2-2 2M13 9.5v1a2 2 0 0 1-2 2H3.5M5.5 14.5l-2-2 2-2"/>');
     ui.innerHTML =
       SETS.map(([s, label], i) => `<button data-set="${s}" title="${label} set (${i + 1})">${label}</button>`).join("") +
       `<span class="sep"></span>` +
@@ -133,6 +144,7 @@ const Saver = (() => {
       `<button data-a="pause" title="Pause (space)" aria-label="Pause">${ICONS.pause}</button>` +
       `<button data-a="next" title="Next (right arrow)" aria-label="Next">${ICONS.next}</button>` +
       `<button data-a="speed" title="Speed (F)" aria-label="Speed">1x</button>` +
+      `<button data-a="hold" title="Stay on this mode (L)" aria-label="Stay on this mode">${ICONS.hold}</button>` +
       `<span class="sep n"></span><span class="name"></span>`;
     document.body.appendChild(ui);
     ui.addEventListener("click", (e) => {
@@ -143,6 +155,7 @@ const Saver = (() => {
       else if (b.dataset.a === "next") next(1);
       else if (b.dataset.a === "pause") togglePause();
       else if (b.dataset.a === "speed") cycleSpeed();
+      else if (b.dataset.a === "hold") toggleHold();
       wake();
     });
     let timer = 0;
@@ -162,6 +175,9 @@ const Saver = (() => {
     p.innerHTML = paused ? ICONS.play : ICONS.pause; p.title = paused ? "Play (space)" : "Pause (space)";
     p.setAttribute("aria-label", paused ? "Play" : "Pause");
     ui.querySelector('[data-a="speed"]').textContent = speed + "x";
+    const h = ui.querySelector('[data-a="hold"]');
+    h.classList.toggle("on", hold || !!q.get("mode"));
+    h.title = hold ? "Stays on this mode (L): click to move on again" : "Stay on this mode (L)";
     if (cur) ui.querySelector(".name").textContent = `${idx + 1}/${list().length} · ${cur.title || cur.name}`;
   }
 
@@ -183,6 +199,7 @@ const Saver = (() => {
       else if (e.key === "ArrowLeft") next(-1);
       else if (e.key === " ") { e.preventDefault(); togglePause(); }
       else if (e.key === "f" || e.key === "F") cycleSpeed();
+      else if (e.key === "l" || e.key === "L") toggleHold();
       else if (["1", "2", "3"].includes(e.key)) chooseSet(SETS[+e.key - 1][0]);
     });
     addEventListener("resize", () => begin(idx));

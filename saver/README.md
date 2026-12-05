@@ -14,6 +14,7 @@ It has 23 modes in three sets. Native Mac and Linux savers are planned.
 | `?set=windows` | Play the Windows homage set (see below; `?set=classic` also works). Without `set`, the duck set plays. |
 | `?set=mac` | Play the Mac set |
 | `?mode=parade` | Loop one mode only (any set) |
+| `?hold=1` | Start in hold: stay on the current mode until you move on |
 | `?t=12.5` | Freeze one frame at 12.5 s, for screenshots |
 | `?clean=1` | Hide the mode label and the control bar (for a real screensaver) |
 | `?order=voxel,clock` | Play only these modes, in this order |
@@ -33,8 +34,8 @@ Copy both into the folder that holds the site's pages, so the page answers at `/
 | Item | Value |
 |---|---|
 | Size | about 2.1 MB raw, about 260 KB with gzip (most of it is `assets.js`, every kit duck) |
-| Controls | Set (Duck, Windows, Mac), previous, pause, next, speed (1x, 2x, 4x). Plain line icons; the bar shows on mouse move or tap and hides after 3 s |
-| Keys | left/right arrow mode, space pause, F speed, 1 2 3 set |
+| Controls | Set (Duck, Windows, Mac), previous, pause, next, speed (1x, 2x, 4x), hold (stay on this mode: it keeps animating, only the switch to the next mode stops). Plain line icons; the bar shows on mouse move or tap and hides after 3 s |
+| Keys | left/right arrow mode, space pause, F speed, L hold, 1 2 3 set |
 | Phones | The bar centres and drops the mode name. Landscape-built modes (`portrait: "fit"`) get a 5:4 stage in the middle of a portrait screen, so nothing is cut off |
 | Server needs | Static files only; no server code, no cookies, no tracking |
 
