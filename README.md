@@ -22,6 +22,19 @@ Wallpapers and a screensaver made from the [duck mascot kit](https://github.com/
 
 ![Screensaver modes](media/saver-modes.jpg)
 
+## Download
+
+Open a folder, tap a wallpaper, then use the download button. No build needed.
+
+| Screen | Size | Folder |
+|---|---|---|
+| Desktop | 3840 × 2160 | [wallpapers/desktop/png](wallpapers/desktop/png) |
+| Mac | 2560 × 1600 | [wallpapers/mac/png](wallpapers/mac/png) |
+| iPhone | 1290 × 2796 | [wallpapers/phone/png](wallpapers/phone/png) |
+| iPhone Duo | open, closed, upright | [wallpapers/duo/png](wallpapers/duo/png) |
+
+Every PNG has an SVG twin in the `svg/` folder next to it. The contact sheets (`wallpapers/sheet-*.png`) show each set at a glance.
+
 ## Quick start
 
 Clone the kit next to this repo. Both parts find it as `../duck-mascot`, or through `$DUCK_KIT`. The kit already holds its built SVGs, so you do not need to rebuild it.
@@ -71,7 +84,7 @@ flowchart LR
 | `wallpapers/sheet-*.png` | Contact sheets of each set |
 | `saver/preview/index.html` | The screensaver: 23 modes in three sets |
 
-Each PNG has an SVG twin in the matching `svg/` folder. Git does not track the built files; `make.py` writes them all in a few minutes.
+Each PNG has an SVG twin in the matching `svg/` folder. The built wallpapers are in the repo, so you can download them without building: open a PNG on GitHub and use the download button. `make.py` rebuilds them all in about a minute.
 
 ![Desktop wallpapers](media/wallpapers-desktop.jpg)
 

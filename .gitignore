@@ -1,9 +1,5 @@
-# Build output: the code rebuilds all of it from the duck kit.
-wallpapers/phone/
-wallpapers/desktop/
-wallpapers/mac/
-wallpapers/duo/
-wallpapers/sheet-*.png
+# Build output that is not shipped. The wallpapers themselves (PNG + SVG + contact sheets) are tracked,
+# so people can download them without building.
 saver/preview/assets.js
 saver/shots/
 __pycache__/
