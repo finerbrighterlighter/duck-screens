@@ -1,4 +1,20 @@
-# duck-screens
+<p align="center">
+  <img src="media/flying-duck.svg" width="160" alt="The flying duck from the duck mascot kit">
+</p>
+
+<h1 align="center">duck-screens</h1>
+
+<p align="center">Wallpapers and a screensaver made from the duck mascot kit.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/javascript-no%20libraries-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript, no libraries">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-00205b" alt="Code licence: MIT"></a>
+  <a href="LICENSE-ART"><img src="https://img.shields.io/badge/art-CC%20BY%204.0-00205b" alt="Artwork licence: CC BY 4.0"></a>
+  <a href="https://htunteza.com/animation"><img src="https://img.shields.io/badge/live-screensavers-ffdc00" alt="Live: screensavers"></a>
+  <a href="https://github.com/finerbrighterlighter/duck-screens/commits"><img src="https://img.shields.io/github/last-commit/finerbrighterlighter/duck-screens" alt="Last commit"></a>
+  <img src="https://img.shields.io/github/repo-size/finerbrighterlighter/duck-screens" alt="Repository size">
+</p>
 
 Wallpapers and a screensaver made from the [duck mascot kit](https://github.com/finerbrighterlighter/duck-mascot): a yellow low-poly isometric duck with more than 100 variants. One generator makes desktop, Mac, iPhone and iPhone Duo wallpapers; a browser preview plays 23 screensaver modes.
 
