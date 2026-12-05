@@ -7,15 +7,17 @@
 //      ?clean=1 (no label, no controls: for a real screensaver)
 // A mode joins a set with def.set ("duck" when not given).
 // Controls: a bar with set, previous, pause, next and speed; it shows on mouse move or tap and hides
-// after 3 s. Keys: ← → mode, space pause, F speed (1×, 2×, 4×), 1 2 3 set.
+// after 3 s. Keys: left/right arrow mode, space pause, F speed (1x, 2x, 4x), 1 2 3 set (Duck, Windows, Mac).
 const Saver = (() => {
   const modes = [];
   const byName = {};
   const q = new URLSearchParams(location.search);
-  const SETS = [["duck", "Duck"], ["classic", "Classic"], ["mac", "Mac"]];
+  // set id → button label. The Windows homages keep the id "classic"; ?set=windows works too.
+  const SETS = [["duck", "Duck"], ["classic", "Windows"], ["mac", "Mac"]];
   const SPEEDS = [1, 2, 4];
+  const ICONS = {};
   let stage, hud, ui, idx = 0, cur = null, paused = false, switching = false;
-  let set = q.get("set") || "duck", speed = 1, vt = 0, last = 0;
+  let set = ({ windows: "classic" })[q.get("set")] || q.get("set") || "duck", speed = 1, vt = 0, last = 0;
 
   function mode(name, def) { def.name = name; modes.push(def); byName[name] = def; }
 
@@ -31,11 +33,20 @@ const Saver = (() => {
     idx = (i + list().length) % list().length;
     cur = list()[idx];
     const [W, H] = size();
-    stage.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    // Portrait screens (phones): a landscape-built mode (def.portrait === "fit") gets a 5:4 stage in the middle,
+    // and its full-size background rect is stretched to the real height, so nothing is cut off at the sides.
+    const fit = cur.portrait === "fit" && H > W * 1.2;
+    const Hm = fit ? Math.round(W * 0.8) : H, pad = (H - Hm) / 2;
+    stage.setAttribute("viewBox", `0 ${-pad} ${W} ${H}`);
     stage.innerHTML = "";
     // A mode may add its own <canvas class="mode-layer"> (fixed, full screen) for heavy drawing; remove the last one's.
     document.querySelectorAll(".mode-layer").forEach((e) => e.remove());
-    cur.setup(stage, W, H);
+    cur.setup(stage, W, Hm);
+    if (fit) stage.querySelectorAll(":scope > rect").forEach((r) => {
+      if (+r.getAttribute("width") === W && +r.getAttribute("height") === Hm && !r.getAttribute("y")) {
+        r.setAttribute("y", -pad); r.setAttribute("height", H);
+      }
+    });
     hud.textContent = `${idx + 1}/${list().length} · ${cur.title || cur.name}`;
     vt = 0;
     paint();
@@ -81,29 +92,42 @@ const Saver = (() => {
   function buildUI() {
     const css = document.createElement("style");
     css.textContent = `
-      #ctl { position: fixed; right: 18px; bottom: 18px; z-index: 3; display: flex; gap: 6px;
-             align-items: center; padding: 6px; border-radius: 14px; background: rgba(13,17,23,.72);
-             backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: 500 13px "JetBrains Mono", monospace;
-             color: #e8e8e8; transition: opacity .4s; cursor: default; user-select: none; }
+      #ctl { position: fixed; right: 16px; bottom: 16px; z-index: 3; display: flex; align-items: center; gap: 2px;
+             padding: 4px 6px; border-radius: 10px; background: rgba(10,12,16,.62);
+             font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; color: #9aa0a8;
+             transition: opacity .4s; user-select: none; -webkit-user-select: none; }
       #ctl.hide { opacity: 0; pointer-events: none; }
-      #ctl button { font: inherit; color: inherit; background: transparent; border: 0; border-radius: 9px;
-                    min-width: 40px; height: 36px; padding: 0 10px; cursor: pointer; }
-      #ctl button:hover { background: rgba(255,255,255,.12); }
-      #ctl button.on { background: #ffdc00; color: #0d1117; }
-      #ctl .sep { width: 1px; height: 22px; background: rgba(255,255,255,.18); margin: 0 4px; }
-      #ctl .name { padding: 0 8px; min-width: 9em; text-align: center; color: #b9bcc2; white-space: nowrap; }
+      #ctl button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0 9px;
+                    height: 32px; min-width: 32px; cursor: pointer; display: inline-flex; align-items: center;
+                    justify-content: center; -webkit-tap-highlight-color: transparent; }
+      #ctl button:hover { color: #f2f2f2; }
+      #ctl button.on { color: #f2f2f2; text-decoration: underline; text-underline-offset: 5px; }
+      #ctl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6;
+                 stroke-linecap: round; stroke-linejoin: round; }
+      #ctl .sep { width: 1px; height: 14px; background: rgba(255,255,255,.16); margin: 0 4px; }
+      #ctl .name { padding: 0 6px 0 4px; white-space: nowrap; }
+      @media (max-width: 640px) {
+        #ctl { left: 50%; right: auto; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); }
+        #ctl .name, #ctl .sep.n { display: none; }
+        #ctl button { padding: 0 7px; height: 36px; }
+      }
       body.ui-idle { cursor: none; }`;
     document.head.appendChild(css);
     ui = document.createElement("div");
     ui.id = "ctl";
+    const icon = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`;
+    ICONS.prev = icon('<path d="M4 3v10M12 3.5 6 8l6 4.5"/>');
+    ICONS.next = icon('<path d="M12 3v10M4 3.5 10 8l-6 4.5"/>');
+    ICONS.pause = icon('<path d="M5.5 3.5v9M10.5 3.5v9"/>');
+    ICONS.play = icon('<path d="M5 3.5v9l7.5-4.5z"/>');
     ui.innerHTML =
       SETS.map(([s, label], i) => `<button data-set="${s}" title="${label} set (${i + 1})">${label}</button>`).join("") +
       `<span class="sep"></span>` +
-      `<button data-a="prev" title="Previous (←)" aria-label="Previous">⏮</button>` +
-      `<button data-a="pause" title="Pause (space)" aria-label="Pause">⏸</button>` +
-      `<button data-a="next" title="Next (→)" aria-label="Next">⏭</button>` +
-      `<button data-a="speed" title="Speed (F)" aria-label="Speed">1×</button>` +
-      `<span class="sep"></span><span class="name"></span>`;
+      `<button data-a="prev" title="Previous (left arrow)" aria-label="Previous">${ICONS.prev}</button>` +
+      `<button data-a="pause" title="Pause (space)" aria-label="Pause">${ICONS.pause}</button>` +
+      `<button data-a="next" title="Next (right arrow)" aria-label="Next">${ICONS.next}</button>` +
+      `<button data-a="speed" title="Speed (F)" aria-label="Speed">1x</button>` +
+      `<span class="sep n"></span><span class="name"></span>`;
     document.body.appendChild(ui);
     ui.addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -129,8 +153,9 @@ const Saver = (() => {
     if (!ui) return;
     ui.querySelectorAll("[data-set]").forEach((b) => b.classList.toggle("on", !q.get("mode") && !q.get("order") && b.dataset.set === set));
     const p = ui.querySelector('[data-a="pause"]');
-    p.textContent = paused ? "▶" : "⏸"; p.title = paused ? "Play (space)" : "Pause (space)";
-    ui.querySelector('[data-a="speed"]').textContent = speed + "×";
+    p.innerHTML = paused ? ICONS.play : ICONS.pause; p.title = paused ? "Play (space)" : "Pause (space)";
+    p.setAttribute("aria-label", paused ? "Play" : "Pause");
+    ui.querySelector('[data-a="speed"]').textContent = speed + "x";
     if (cur) ui.querySelector(".name").textContent = `${idx + 1}/${list().length} · ${cur.title || cur.name}`;
   }
 

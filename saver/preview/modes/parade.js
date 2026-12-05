@@ -39,7 +39,7 @@
   }
 
   const mode = (theme) => ({
-    title: theme === "night" ? "Parade, night" : "Parade", seconds: 40,
+    title: theme === "night" ? "Parade, night" : "Parade", seconds: 40, portrait: "fit",
     setup(stage, W, H) {
       const T = THEMES[theme];
       const step = H * 0.075;                 // x distance between stone centres

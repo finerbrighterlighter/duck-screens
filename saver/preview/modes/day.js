@@ -122,7 +122,7 @@
   }
 
   Saver.mode("day", {
-    title: "Duck's day", seconds: PER * SCENES.length,
+    title: "Duck's day", seconds: PER * SCENES.length, portrait: "fit",
     setup(stage, W, H) {
       const cx = W / 2, cy = H * .63, a = H * .42, b = a * Duck.ISO, th = H * .05;
       st = { W, H, cx, cy, k: (H * .46) / 510, built: -1 };

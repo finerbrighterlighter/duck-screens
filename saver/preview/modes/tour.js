@@ -26,7 +26,7 @@
   }
 
   Saver.mode("tour", {
-    title: "Slow tour", seconds: LOOP,
+    title: "Slow tour", seconds: LOOP, portrait: "fit",
     setup(stage, W, H) {
       const WW = W * 3, WH = H * 1.15, HY = WH * .24;
       const r = Duck.rng(2024);

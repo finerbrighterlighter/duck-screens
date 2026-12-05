@@ -41,7 +41,7 @@
   const word = (i) => (TEXT[i] === "·" ? "dot" : i < 5 ? "q" : "d");
 
   Saver.mode("duck-marquee", {
-    set: "classic", title: "Quack Marquee", seconds: 40,
+    set: "classic", title: "Quack Marquee", seconds: 40, portrait: "fit",
     setup(stage, W, H) {
       const e = H * .025, cp = e * 1.732, cw = COLS * cp;
       // one glyph def per (character, colour); local origin = bottom vertex of column 0, row 0

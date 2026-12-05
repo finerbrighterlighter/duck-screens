@@ -12,7 +12,7 @@
   }
 
   Saver.mode("voxel", {
-    title: "Voxel build", seconds: PER * 3,
+    title: "Voxel build", seconds: PER * 3, portrait: "fit",
     setup(stage, W, H) {
       stage.innerHTML = `<rect width="${W}" height="${H}" fill="${Duck.C.navy}"/>` +
         Duck.diamond(W / 2, H * .80, H * .36, { fill: "#0a2a6b" }) + `<g id="vx"></g>` +
