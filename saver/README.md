@@ -28,6 +28,8 @@ It has 23 modes in three sets. Native Mac and Linux savers are planned.
 
 ## Web showcase
 
+**Live: [htunteza.com/animation](https://htunteza.com/animation)**
+
 `python3 build_web.py` writes a static page for a website: `web/animation.html` plus the folder `web/animation/`.
 Copy both into the folder that holds the site's pages, so the page answers at `/animation.html`. The paths are relative, so any folder works.
 

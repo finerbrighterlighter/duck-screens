@@ -2,7 +2,7 @@
 
 Wallpapers and a screensaver made from the [duck mascot kit](https://github.com/finerbrighterlighter/duck-mascot): a yellow low-poly isometric duck with more than 100 variants. One generator makes desktop, Mac, iPhone and iPhone Duo wallpapers; a browser preview plays 23 screensaver modes.
 
-**Watch the screensavers:** a live page is coming.
+**Watch the screensavers: [htunteza.com/animation](https://htunteza.com/animation)**. All 23 modes run in your browser, with controls for set, previous, pause, next, speed and hold.
 
 ![Screensaver modes](media/saver-modes.jpg)
 
