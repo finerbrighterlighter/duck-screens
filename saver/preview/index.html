@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Duck saver preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1117; overflow: hidden; cursor: none; }
+  #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; transition: opacity .6s; }
+  #hud { position: fixed; z-index: 2; left: 16px; bottom: 12px; font: 500 12px "JetBrains Mono", monospace; color: #8b8b8b;
+         letter-spacing: 2px; text-transform: uppercase; opacity: .7; }
+  .clean #hud { display: none; }
+  .mode-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"></svg>
+<div id="hud"></div>
+<script src="assets.js"></script>
+<script src="lib.js"></script>
+<script src="core.js"></script>
+<script src="modes/assembly.js"></script>
+<script src="modes/parade.js"></script>
+<script src="modes/blueprint.js"></script>
+<script src="modes/pond.js"></script>
+<script src="modes/bounce.js"></script>
+<script src="modes/voxel.js"></script>
+<script src="modes/day.js"></script>
+<script src="modes/flyover.js"></script>
+<script src="modes/clock.js"></script>
+<script src="modes/tour.js"></script>
+<script src="modes/classic-maze.js"></script>
+<script src="modes/classic-duckspace.js"></script>
+<script src="modes/classic-mystify.js"></script>
+<script src="modes/classic-marquee.js"></script>
+<script src="modes/classic-text3d.js"></script>
+<script src="modes/classic-xp.js"></script>
+<script src="modes/classic-bubbles.js"></script>
+<script src="modes/classic-ribbons.js"></script>
+<script src="modes/classic-flap.js"></script>
+<script src="modes/mac-flurry.js"></script>
+<script src="modes/mac-name.js"></script>
+<script src="modes/mac-word.js"></script>
+<script>Saver.start();</script>
+</body>
+</html>
