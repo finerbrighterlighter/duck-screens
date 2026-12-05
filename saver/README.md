@@ -15,7 +15,7 @@ It has 23 modes in three sets. Native Mac and Linux savers are planned.
 | `?set=mac` | Play the Mac set |
 | `?mode=parade` | Loop one mode only (any set) |
 | `?t=12.5` | Freeze one frame at 12.5 s, for screenshots |
-| `?clean=1` | Hide the mode label |
+| `?clean=1` | Hide the mode label and the control bar (for a real screensaver) |
 | `?order=voxel,clock` | Play only these modes, in this order |
 | `?name=…` | The name that the `duck-name` mode shows |
 
@@ -24,6 +24,18 @@ It has 23 modes in three sets. Native Mac and Linux savers are planned.
 | `./shoot.sh MODE T [W,H]` | Save a frozen frame to `shots/` with headless Chromium |
 | `python3 contact.py out.png a.png b.png …` | Tile screenshots into one review image |
 | `./push_mac.sh HOST [query]` | Copy the preview to `~/Screensaver/duck_saver` on a Mac over ssh and open it in Safari |
+
+## Web showcase
+
+`python3 build_web.py` writes a static page for a website: `web/animation.html` plus the folder `web/animation/`.
+Copy both into the folder that holds the site's pages, so the page answers at `/animation.html`. The paths are relative, so any folder works.
+
+| Item | Value |
+|---|---|
+| Size | about 2.1 MB raw, about 260 KB with gzip (most of it is `assets.js`, every kit duck) |
+| Controls | Set (Duck, Classic, Mac), previous, pause, next, speed (1×, 2×, 4×). The bar shows on mouse move or tap and hides after 3 s |
+| Keys | ← → mode, space pause, F speed, 1 2 3 set |
+| Server needs | Static files only; no server code, no cookies, no tracking |
 
 ## Modes
 
