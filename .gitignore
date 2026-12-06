@@ -1,6 +1,6 @@
 # Build output that is not shipped. The wallpapers themselves (PNG + SVG + contact sheets) are tracked,
 # so people can download them without building.
-saver/preview/assets.js
+saver/preview/assets*.js
 saver/preview/kit.json
 saver/shots/
 __pycache__/

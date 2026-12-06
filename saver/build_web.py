@@ -23,12 +23,12 @@ SUB = "animation"
 
 
 def main():
-    if not (SRC / "assets.js").exists() or not (SRC / "kit.json").exists():
+    if not all((SRC / f).exists() for f in ("assets.js", "assets-boxes.js", "assets-bp.js", "kit.json")):
         subprocess.run([sys.executable, str(HERE / "build_assets.py")], check=True)
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / SUB / "modes").mkdir(parents=True)
-    for f in ["assets.js", "kit.json", "lib.js", "core.js"]:
+    for f in ["assets.js", "assets-boxes.js", "assets-bp.js", "kit.json", "lib.js", "core.js"]:
         shutil.copy2(SRC / f, OUT / SUB / f)
     page = (SRC / "index.html").read_text()
     used = re.findall(r'<script src="modes/([^"]+)"></script>', page)

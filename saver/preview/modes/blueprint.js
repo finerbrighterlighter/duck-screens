@@ -100,7 +100,7 @@
   }
 
   Saver.mode("blueprint", {
-    title: "Blueprint", seconds: 40, portrait: "fit",
+    title: "Blueprint", needs: ["bp"], seconds: 40, portrait: "fit",
     setup(stage, W, H) {
       const g = H / 45, m = Math.round(H * .035), fs = Math.max(12, H * .016);
       const x0 = m + 8, y0 = m + 8, x1 = W - m - 8, y1 = H - m - 8;

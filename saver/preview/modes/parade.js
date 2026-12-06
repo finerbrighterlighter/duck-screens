@@ -15,7 +15,7 @@
   function pickList() {
     const order = ["Master", "Colour", "Expressions", "Props", "Work", "Places", "Seasons", "Poses"];
     const r = Duck.rng(23);
-    const names = order.flatMap((g) => Duck.group(g)).filter((n) => Duck.boxes(n).length &&
+    const names = order.flatMap((g) => Duck.group(g)).filter((n) => DUCK_META[n].filled &&
       !/^(exploded|parts-sheet)$/.test(n) && Duck.get(n).groups.some((g) => g.id === "shadow"));
     for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
     return names;

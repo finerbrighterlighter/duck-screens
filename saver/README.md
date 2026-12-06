@@ -31,11 +31,11 @@ It has 23 modes in three sets. Native Mac and Linux savers are planned.
 **Live: [htunteza.com/animation](https://htunteza.com/animation)**
 
 `python3 build_web.py` writes a static page for a website: `web/animation.html` plus the folder `web/animation/`.
-Copy both into the folder that holds the site's pages, so the page answers at `/animation.html`. The paths are relative, so any folder works.
+Copy both into the folder that holds the site's pages, with every file in `web/animation/`, so the page answers at `/animation.html`. The paths are relative, so any folder works.
 
 | Item | Value |
 |---|---|
-| Size | about 2.1 MB raw, about 260 KB with gzip (most of it is `assets.js`, every kit duck) |
+| Size | About 178 KB gzip at first load: the page, the scripts and `assets.js` (the filled kit ducks). Two chunks load only when a mode needs them: `assets-boxes.js` (voxel, about 8 KB) and `assets-bp.js` (blueprint, about 71 KB) |
 | Controls | Set (Duck, Windows, Mac), previous, pause, next, speed (1x, 2x, 4x), hold (stay on this mode: it keeps animating, only the switch to the next mode stops). Plain line icons; the bar shows on mouse move or tap and hides after 3 s |
 | Keys | left/right arrow mode, space pause, F speed, L hold, 1 2 3 set |
 | Phones | The bar centres and drops the mode name. Landscape-built modes (`portrait: "fit"`) get a 5:4 stage in the middle of a portrait screen, so nothing is cut off |

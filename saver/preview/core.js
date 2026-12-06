@@ -1,4 +1,5 @@
-// Saver runner. Each mode: Saver.mode(name, { set, title, seconds, setup(stage, W, H), draw(t) }).
+// Saver runner. Each mode: Saver.mode(name, { set, title, seconds, needs, setup(stage, W, H), draw(t) }).
+// needs: data chunks the mode uses beyond assets.js ("boxes", "bp"); the runner loads them before setup.
 // draw(t) must depend only on t (seconds since the mode started) and on state made in setup,
 // so ?t= can freeze any frame for a screenshot.
 // Heavy modes may add <canvas class="mode-layer"> to document.body (position fixed, inset 0, z-index 1,
@@ -17,7 +18,7 @@ const Saver = (() => {
   const SETS = [["duck", "Duck"], ["classic", "Windows"], ["mac", "Mac"]];
   const SPEEDS = [1, 2, 4];
   const ICONS = {};
-  let stage, hud, ui, idx = 0, cur = null, paused = false, switching = false;
+  let stage, hud, ui, idx = 0, cur = null, paused = false, switching = false, ready = false, token = 0;
   let set = ({ windows: "classic" })[q.get("set")] || q.get("set") || "duck", speed = 1, vt = 0, last = 0;
   // hold: stay on the current mode (it keeps animating); only the automatic switch to the next mode stops
   let hold = q.get("hold") === "1";
@@ -32,27 +33,43 @@ const Saver = (() => {
     return modes.filter((m) => (m.set || "duck") === set);
   }
 
-  function begin(i) {
+  // then(): called after setup (the ?t= freeze draws its frame there). A mode with def.needs waits for its chunks;
+  // a newer begin() while it waits wins.
+  function begin(i, then) {
     idx = (i + list().length) % list().length;
     cur = list()[idx];
+    const mine = ++token, m = cur;
+    ready = false;
+    const missing = (m.needs || []).filter((c) => !Duck.has(c));
+    if (!missing.length) return setup(m, then);
+    stage.innerHTML = "";
+    document.querySelectorAll(".mode-layer").forEach((e) => e.remove());
+    hud.textContent = `${m.title || m.name}: loading`;
+    Duck.need(missing).then(() => { if (mine === token) setup(m, then); },
+                            (e) => { if (mine === token) { hud.style.display = ""; hud.textContent = `${m.name}: ${e.message}`; } });
+  }
+
+  function setup(m, then) {
     const [W, H] = size();
     // Portrait screens (phones): a landscape-built mode (def.portrait === "fit") gets a 5:4 stage in the middle,
     // and its full-size background rect is stretched to the real height, so nothing is cut off at the sides.
-    const fit = cur.portrait === "fit" && H > W * 1.2;
+    const fit = m.portrait === "fit" && H > W * 1.2;
     const Hm = fit ? Math.round(W * 0.8) : H, pad = (H - Hm) / 2;
     stage.setAttribute("viewBox", `0 ${-pad} ${W} ${H}`);
     stage.innerHTML = "";
     // A mode may add its own <canvas class="mode-layer"> (fixed, full screen) for heavy drawing; remove the last one's.
     document.querySelectorAll(".mode-layer").forEach((e) => e.remove());
-    cur.setup(stage, W, Hm);
+    m.setup(stage, W, Hm);
     if (fit) stage.querySelectorAll(":scope > rect").forEach((r) => {
       if (+r.getAttribute("width") === W && +r.getAttribute("height") === Hm && !r.getAttribute("y")) {
         r.setAttribute("y", -pad); r.setAttribute("height", H);
       }
     });
-    hud.textContent = `${idx + 1}/${list().length} · ${cur.title || cur.name}`;
+    hud.textContent = `${idx + 1}/${list().length} · ${m.title || m.name}`;
     vt = 0;
+    ready = true;
     paint();
+    if (then) then();
   }
 
   // Fade out, switch, fade in. No mode draws while switching (a mode must never see a negative t).
@@ -86,7 +103,7 @@ const Saver = (() => {
     requestAnimationFrame(loop);   // schedule first: an error in a mode must not stop the loop
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
-    if (paused || switching) return;
+    if (paused || switching || !ready) return;
     vt += dt * speed;
     try {
       cur.draw(vt);
@@ -187,7 +204,7 @@ const Saver = (() => {
     if (q.get("clean")) document.body.classList.add("clean");
     if (q.has("t")) {
       // Frozen frame. Headless Chromium can report a smaller window first, so redraw on every resize.
-      const freeze = () => { begin(idx); cur.draw(parseFloat(q.get("t"))); document.title = "ready"; };
+      const freeze = () => begin(idx, () => { cur.draw(parseFloat(q.get("t"))); document.title = "ready"; });
       freeze();
       addEventListener("resize", freeze);
       return;

@@ -5,6 +5,34 @@ const Duck = (() => {
   const C = { yellow: "#ffdc00", navy: "#00205b", ink: "#0d1117", paper: "#f4f1ea", graphite: "#17191d",
               orange: "#ff6700", mono: "JetBrains Mono, monospace" };
 
+  // Chunks load on demand (build_assets.py): a mode lists them in def.needs, core.js waits for need().
+  // Paths are relative to this script, so the preview and a site copy (animation/) both work.
+  const BASE = ((document.currentScript && document.currentScript.src) || "").replace(/[^/]*$/, "");
+  const CHUNKS = { boxes: "assets-boxes.js", bp: "assets-bp.js" };
+  const loads = {};
+  const has = (c) => loads[c] === true;
+  function need(list) {
+    return Promise.all(list.filter((c) => !has(c)).map((c) => loads[c] || (loads[c] = new Promise((ok, bad) => {
+      const s = document.createElement("script");
+      s.src = BASE + CHUNKS[c];
+      s.onload = () => { loads[c] = true; ok(); };
+      s.onerror = () => { delete loads[c]; s.remove(); bad(new Error("could not load " + CHUNKS[c])); };
+      document.head.appendChild(s);
+    }))));
+  }
+
+  // Compact form: ' f="#x"' means ' fill="#x" stroke="#x"'.
+  const inflate = (svg) => svg.replace(/ f="(#[0-9a-fA-F]+)"/g, ' fill="$1" stroke="$1"');
+  const fix = (d) => { if (d.groups) for (const g of d.groups) g.svg = inflate(g.svg); };
+  Object.values(DUCKS).forEach(fix);
+  // A chunk calls add({name: {fields}}): new ducks join DUCKS, fields merge into ducks already there.
+  function add(more) {
+    for (const [k, v] of Object.entries(more)) {
+      if (v.groups) fix(v);
+      DUCKS[k] = Object.assign(DUCKS[k] || {}, v);
+    }
+  }
+
   const get = (name) => {
     const d = DUCKS[name];
     if (!d) throw new Error("no duck " + name);
@@ -73,7 +101,17 @@ const Duck = (() => {
 
   // Boxes of a filled duck in the kit's depth order: [{part, svg}]. Together they draw the whole duck.
   // Built by build_assets.py with the kit renderer, so faces split into shaded triangles stay together.
-  const boxes = (name) => get(name).boxes || [];
+  // A box is [part, i, j, ...]: indexes of elements in the duck's groups (or {part, svg} when the groups lack one).
+  function boxes(name) {
+    const d = get(name);
+    if (!d.boxes) return [];
+    if (!d._boxes) {
+      const els = d.groups.flatMap((g) => g.svg.match(/<[^>]+\/>/g) || []);
+      d._boxes = d.boxes.map((b) => Array.isArray(b) ? { part: b[0], svg: b.slice(1).map((i) => els[i]).join("") }
+                                                    : { part: b.part, svg: inflate(b.svg) });
+    }
+    return d._boxes;
+  }
 
   const group = (kitGroup) => Object.keys(DUCK_META).filter((n) => DUCK_META[n].group === kitGroup);
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -94,5 +132,5 @@ const Duck = (() => {
     },
   };
 
-  return { ISO, C, get, svg, transform, place, diamond, text, rng, boxes, group, clamp, lerp, span, ease, attrStr };
+  return { need, has, add, ISO, C, get, svg, transform, place, diamond, text, rng, boxes, group, clamp, lerp, span, ease, attrStr };
 })();
