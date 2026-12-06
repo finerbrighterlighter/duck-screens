@@ -47,9 +47,11 @@ The build uses only the Python standard library and `resvg`.
 | journey-places-oldflag | The same, with the former Myanmar flag |
 | drawing | The blueprint as ink on drafting paper (light theme) |
 | exploded-blueprint | The exploded duck drawn on blueprint paper, with balloons and the parts legend |
-| hats | Pop-art grid of the 22 Work ducks |
-| places | Pop-art grid of the 12 Places ducks |
-| seasons | Pop-art grid of the 25 Seasons ducks on yellow tiles (the kit gives them non-yellow palettes for this) |
+| hats | Pop-art grid of every Work duck in the kit (31 now) |
+| places | Pop-art grid of every Places duck (19 now) |
+| seasons | Pop-art grid of every Seasons duck (26 now) on yellow tiles (the kit gives them non-yellow palettes for this) |
+
+The grids read their ducks from the kit groups. `grid_shape()` picks the columns and rows from the duck count, so a new kit duck gets a tile at the next build.
 
 ## iPhone pair set
 

@@ -1039,8 +1039,23 @@ def kit_group(name):
 TILE_CYCLE = ["#00205b", "#cfeee6", "#3d2c6b", "#ff6f61", "#0f4c4c", "#efe0bf", "#7a1f2b", "#9fd8f0", "#2a2a72", "#d9f2c4"]
 
 
-def tile_grid(w, h, names, cols, rows, tile_colour, title, sub):
+def grid_shape(n, w, h):
+    """Columns and rows for n tiles on a w x h screen: tiles near square, few spare tiles.
+    The kit keeps adding ducks, so the grid follows the count."""
+    import math
+    best = None
+    for rows in range(1, n + 1):
+        cols = math.ceil(n / rows)
+        spare = cols * rows - n
+        score = abs(math.log((w / cols) / (h / rows))) + 0.08 * spare
+        if best is None or score < best[0]:
+            best = (score, cols, rows)
+    return best[1], best[2]
+
+
+def tile_grid(w, h, names, tile_colour, title, sub):
     """Pop-art grid. The first tile holds the title; any spare tiles stay plain ink."""
+    cols, rows = grid_shape(len(names) + 1, w, h)
     cw, ch = w / cols, h / rows
     o = [f'<rect width="{w}" height="{h}" fill="{INK}"/>']
     cells = [None] + list(names)
@@ -1064,18 +1079,18 @@ def tile_grid(w, h, names, cols, rows, tile_colour, title, sub):
 
 def hats(w, h):
     names = kit_group("Work")
-    return tile_grid(w, h, names, 8, 3, lambda i, n: TILE_CYCLE[i % len(TILE_CYCLE)], f"{len(names)} HATS", "ONE DUCK, MANY JOBS")
+    return tile_grid(w, h, names, lambda i, n: TILE_CYCLE[i % len(TILE_CYCLE)], f"{len(names)} HATS", "ONE DUCK, MANY JOBS")
 
 
 def places(w, h):
     names = kit_group("Places")
-    return tile_grid(w, h, names, 7, 2, lambda i, n: TILE_CYCLE[i % len(TILE_CYCLE)], "PLACES", f"{len(names)} DUCKS")
+    return tile_grid(w, h, names, lambda i, n: TILE_CYCLE[i % len(TILE_CYCLE)], "PLACES", f"{len(names)} DUCKS")
 
 
 def seasons(w, h):
     # Kit rule: Seasons ducks use non-yellow palettes because they sit on yellow tiles.
     names = kit_group("Seasons")
-    return tile_grid(w, h, names, 9, 3, lambda i, n: YELLOW if i % 2 == 0 else "#ffc800", "SEASONS", f"{len(names)} DUCKS")
+    return tile_grid(w, h, names, lambda i, n: YELLOW if i % 2 == 0 else "#ffc800", "SEASONS", f"{len(names)} DUCKS")
 
 
 DESKTOP_STYLES = {"journey-work": journey_work, "journey-places": journey_places,
