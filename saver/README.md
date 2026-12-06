@@ -52,8 +52,6 @@ It holds one hash per file a site copies (`animation.html` and `animation/`) and
 | `python3 tools/stamp.py sync <saver>/web/animation/stamp.json stamps/` | A site keeps a lock after it copies the files |
 | `python3 tools/stamp.py check stamps/` | A site sees if its copy is behind the saver (code or ducks) or the kit |
 
-The older kit-only stamp `animation/kit.json` and `build_assets.py --check` stay until the site uses `stamp.json`.
-
 ## Modes
 
 **Duck set** (default)

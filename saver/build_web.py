@@ -4,12 +4,11 @@ The page is the preview with its control bar (set, previous, pause, next, speed)
 copying both items into the folder that holds its pages, so the page answers at /animation.html and its
 scripts at /animation/*.js (relative paths: any folder works).
 
-Usage: python3 build_web.py        (runs build_assets.py first when preview/assets.js or kit.json is missing)
+Usage: python3 build_web.py        (runs build_assets.py first when a preview/assets*.js file is missing)
 
 web/animation/stamp.json is the stamp (format stamp/1, tools/STAMP.md): one hash per file the site copies
 (animation.html and animation/), with the duck kit as an input. A site keeps a lock of it
 (`tools/stamp.py sync`) and runs `tools/stamp.py check` to see if its copy is behind the saver or the kit.
-web/animation/kit.json (the older kit-only stamp, see build_assets.py) stays until the site has moved over.
 """
 import gzip
 import re
@@ -25,22 +24,21 @@ SUB = "animation"
 
 
 def kit_stamp():
-    """The duck kit's stamp: out/stamp.json, else out/manifest.json (read as a stamp, see tools/STAMP.md)."""
+    """The duck kit's stamp: out/stamp.json."""
     import os
     for c in [os.environ.get("DUCK_KIT"), HERE.parent.parent / "duck-mascot", HERE.parent.parent / "duck_mascot"]:
-        if c and (Path(c) / "out" / "manifest.json").is_file():
-            out = Path(c) / "out"
-            return out / "stamp.json" if (out / "stamp.json").is_file() else out / "manifest.json"
-    raise SystemExit("duck kit not found: set DUCK_KIT to a duck-mascot checkout")
+        if c and (Path(c) / "out" / "stamp.json").is_file():
+            return Path(c) / "out" / "stamp.json"
+    raise SystemExit("duck kit stamp not found: set DUCK_KIT to a duck-mascot checkout with out/stamp.json")
 
 
 def main():
-    if not all((SRC / f).exists() for f in ("assets.js", "assets-boxes.js", "assets-bp.js", "kit.json")):
+    if not all((SRC / f).exists() for f in ("assets.js", "assets-boxes.js", "assets-bp.js")):
         subprocess.run([sys.executable, str(HERE / "build_assets.py")], check=True)
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / SUB / "modes").mkdir(parents=True)
-    for f in ["assets.js", "assets-boxes.js", "assets-bp.js", "kit.json", "lib.js", "core.js"]:
+    for f in ["assets.js", "assets-boxes.js", "assets-bp.js", "lib.js", "core.js"]:
         shutil.copy2(SRC / f, OUT / SUB / f)
     page = (SRC / "index.html").read_text()
     used = re.findall(r'<script src="modes/([^"]+)"></script>', page)

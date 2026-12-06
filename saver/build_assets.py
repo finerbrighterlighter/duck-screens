@@ -8,15 +8,7 @@ files load when a mode needs them (def.needs, see core.js): assets-boxes.js (vox
 (blueprint renders). Each calls Duck.add({...}).
 Compact form, undone by lib.js: ` f="#x"` stands for ` fill="#x" stroke="#x"`; a box is [part, i, j, ...],
 the indexes of its elements in the duck's groups (a box with an element the groups lack keeps {part, svg}).
-
-Kit stamp: each build also writes preview/kit.json with the kit's manifest `kit.hash`, `kit.count` and the
-per-variant `hash` of every duck it used. build_web.py ships it as web/animation/kit.json, so a site copy
-carries the stamp of the kit it was built from.
-
-    python3 build_assets.py --check [stamp]
-
-compares the kit on disk with a stamp (default preview/kit.json; a site passes its copy of animation/kit.json).
-Same kit hash: exit 0. No stamp: exit 1. Else it lists the added, removed and replaced ducks and exits 1: rebuild and resync.
+The change stamp for sites is web/animation/stamp.json, written by build_web.py (tools/STAMP.md).
 """
 import json
 import re
@@ -47,7 +39,6 @@ OUT = Path(__file__).resolve().parent / "preview" / "assets.js"
 CHUNKS = {"boxes": OUT.with_name("assets-boxes.js"), "bp": OUT.with_name("assets-bp.js")}
 SAME = re.compile(r' fill="(#[0-9a-fA-F]+)" stroke="\1"')
 ELEM = re.compile(r"<[^>]+/>")
-STAMP = OUT.with_name("kit.json")
 NUM = re.compile(r"-?\d+\.?\d*")
 
 
@@ -129,41 +120,6 @@ def kit_boxes():
     return out
 
 
-def stamp_of(m):
-    """The kit stamp of a manifest: {hash, count, ducks: {name: variant hash}}."""
-    kit = m.get("kit") or {}
-    return {"hash": kit.get("hash", ""), "count": kit.get("count", len(m["variants"])),
-            "ducks": {n: v.get("hash", "") for n, v in m["variants"].items()}}
-
-
-def kit_change(old, new):
-    """None when the kit hashes match; else the added, removed and replaced duck names."""
-    if old.get("hash") and old.get("hash") == new["hash"]:
-        return None
-    a, b = old.get("ducks") or {}, new["ducks"]
-    return {"added": sorted(set(b) - set(a)),
-            "removed": sorted(set(a) - set(b)),
-            "replaced": sorted(n for n in set(a) & set(b) if a[n] != b[n])}
-
-
-def check(path):
-    new = stamp_of(json.loads((KIT / "manifest.json").read_text()))
-    if not path.is_file():
-        print(f"screens: no kit stamp at {path}; run build_assets.py + build_web.py, then resync the site")
-        return 1
-    old = json.loads(path.read_text())
-    change = kit_change(old, new)
-    if change is None:
-        print(f"screens: kit {new['hash']} is built ({path})")
-        return 0
-    print(f"screens: the kit changed ({old.get('hash') or 'none'} -> {new['hash']}, {new['count']} ducks); "
-          "run build_assets.py + build_web.py, then resync the site")
-    for k in ("added", "removed", "replaced"):
-        if change[k]:
-            print(f"  {k}: {', '.join(change[k])}")
-    return 1
-
-
 def main():
     m = json.loads((KIT / "manifest.json").read_text())
     ducks, meta, bps, boxes = {}, {}, {}, {}
@@ -184,14 +140,9 @@ def main():
     OUT.write_text(head + f"const DUCKS = {js(ducks)};\nconst DUCK_META = {js(meta)};\n")
     for key, data in (("boxes", boxes), ("bp", bps)):
         CHUNKS[key].write_text(head + f"Duck.add({js(data)});\n")
-    STAMP.write_text(json.dumps(stamp_of(m), indent=1, sort_keys=True) + "\n")
     kb = lambda p: p.stat().st_size // 1024
-    print(f"{len(ducks)} ducks, {kb(OUT)} KB + boxes {kb(CHUNKS['boxes'])} KB + bp {kb(CHUNKS['bp'])} KB; "
-          f"kit {m.get('kit', {}).get('hash', '?')}")
+    print(f"{len(ducks)} ducks, {kb(OUT)} KB + boxes {kb(CHUNKS['boxes'])} KB + bp {kb(CHUNKS['bp'])} KB")
 
 
 if __name__ == "__main__":
-    if "--check" in sys.argv[1:]:
-        rest = [a for a in sys.argv[1:] if a != "--check"]
-        sys.exit(check(Path(rest[0]) if rest else STAMP))
     main()
