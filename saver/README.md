@@ -41,6 +41,19 @@ Copy both into the folder that holds the site's pages, so the page answers at `/
 | Phones | The bar centres and drops the mode name. Landscape-built modes (`portrait: "fit"`) get a 5:4 stage in the middle of a portrait screen, so nothing is cut off |
 | Server needs | Static files only; no server code, no cookies, no tracking |
 
+### Kit changes
+
+Each `build_assets.py` run writes `preview/kit.json`: the kit's `kit.hash`, `kit.count` and the hash of each duck it used.
+`build_web.py` ships it as `web/animation/kit.json`, so a site's copy names the kit it was built from.
+
+| Command | Result |
+|---|---|
+| `python3 build_assets.py --check` | Compares the kit with the last local build |
+| `python3 build_assets.py --check SITE/animation/kit.json` | Compares the kit with a site's copy |
+
+Exit 0 means the kit hash matches. Exit 1 means no stamp, or a changed kit: the script lists the added, removed and replaced ducks.
+Then run `build_assets.py` and `build_web.py`, and sync the site again.
+
 ## Modes
 
 **Duck set** (default)

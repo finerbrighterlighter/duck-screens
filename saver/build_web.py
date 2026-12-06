@@ -4,7 +4,10 @@ The page is the preview with its control bar (set, previous, pause, next, speed)
 copying both items into the folder that holds its pages, so the page answers at /animation.html and its
 scripts at /animation/*.js (relative paths: any folder works).
 
-Usage: python3 build_web.py        (runs build_assets.py first when preview/assets.js is missing)
+Usage: python3 build_web.py        (runs build_assets.py first when preview/assets.js or kit.json is missing)
+
+web/animation/kit.json is the kit stamp (see build_assets.py): a site runs
+`python3 build_assets.py --check <site>/animation/kit.json` to see if its copy is behind the kit.
 """
 import gzip
 import re
@@ -20,12 +23,12 @@ SUB = "animation"
 
 
 def main():
-    if not (SRC / "assets.js").exists():
+    if not (SRC / "assets.js").exists() or not (SRC / "kit.json").exists():
         subprocess.run([sys.executable, str(HERE / "build_assets.py")], check=True)
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / SUB / "modes").mkdir(parents=True)
-    for f in ["assets.js", "lib.js", "core.js"]:
+    for f in ["assets.js", "kit.json", "lib.js", "core.js"]:
         shutil.copy2(SRC / f, OUT / SUB / f)
     page = (SRC / "index.html").read_text()
     used = re.findall(r'<script src="modes/([^"]+)"></script>', page)
