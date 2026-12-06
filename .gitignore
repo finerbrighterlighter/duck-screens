@@ -5,7 +5,8 @@ saver/preview/kit.json
 saver/shots/
 __pycache__/
 
-# Local only: owner notes and machine-specific jobs.
+# Local only: owner notes, agent notes (CLAUDE.md) and machine-specific jobs.
 notes/
 wallpapers/ops/
 saver/web/
+CLAUDE.md
