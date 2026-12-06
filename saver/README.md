@@ -41,18 +41,18 @@ Copy both into the folder that holds the site's pages, with every file in `web/a
 | Phones | The bar centres and drops the mode name. Landscape-built modes (`portrait: "fit"`) get a 5:4 stage in the middle of a portrait screen, so nothing is cut off |
 | Server needs | Static files only; no server code, no cookies, no tracking |
 
-### Kit changes
+### Change stamp
 
-Each `build_assets.py` run writes `preview/kit.json`: the kit's `kit.hash`, `kit.count` and the hash of each duck it used.
-`build_web.py` ships it as `web/animation/kit.json`, so a site's copy names the kit it was built from.
+`build_web.py` writes `web/animation/stamp.json` (format `stamp/1`, see [tools/STAMP.md](../tools/STAMP.md)).
+It holds one hash per file a site copies (`animation.html` and `animation/`) and records the duck kit's hash as an input.
 
 | Command | Result |
 |---|---|
-| `python3 build_assets.py --check` | Compares the kit with the last local build |
-| `python3 build_assets.py --check SITE/animation/kit.json` | Compares the kit with a site's copy |
+| `python3 ../tools/stamp.py check web/animation/stamp.json` | Says if the build is stale: the kit changed since the build |
+| `python3 tools/stamp.py sync <saver>/web/animation/stamp.json stamps/` | A site keeps a lock after it copies the files |
+| `python3 tools/stamp.py check stamps/` | A site sees if its copy is behind the saver (code or ducks) or the kit |
 
-Exit 0 means the kit hash matches. Exit 1 means no stamp, or a changed kit: the script lists the added, removed and replaced ducks.
-Then run `build_assets.py` and `build_web.py`, and sync the site again.
+The older kit-only stamp `animation/kit.json` and `build_assets.py --check` stay until the site uses `stamp.json`.
 
 ## Modes
 
