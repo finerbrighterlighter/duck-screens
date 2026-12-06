@@ -35,7 +35,7 @@ Copy both into the folder that holds the site's pages, with every file in `web/a
 
 | Item | Value |
 |---|---|
-| Size | About 178 KB gzip at first load: the page, the scripts and `assets.js` (the filled kit ducks). Two chunks load only when a mode needs them: `assets-boxes.js` (voxel, about 8 KB) and `assets-bp.js` (blueprint, about 71 KB) |
+| Size | With 156 kit ducks: about 200 KB gzip at first load (the page, the scripts and `assets.js`, the filled kit ducks). Two chunks load only when a mode needs them: `assets-boxes.js` (voxel, about 10 KB) and `assets-bp.js` (blueprint, about 84 KB). Each new duck adds about 1 KB to the first load |
 | Controls | Set (Duck, Windows, Mac), previous, pause, next, speed (1x, 2x, 4x), hold (stay on this mode: it keeps animating, only the switch to the next mode stops). Plain line icons; the bar shows on mouse move or tap and hides after 3 s |
 | Keys | left/right arrow mode, space pause, F speed, L hold, 1 2 3 set |
 | Phones | The bar centres and drops the mode name. Landscape-built modes (`portrait: "fit"`) get a 5:4 stage in the middle of a portrait screen, so nothing is cut off |
