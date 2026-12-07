@@ -29,6 +29,9 @@ class Grid(unittest.TestCase):
             weather.weather_grid(3840, 2160, ["rain", "nope"])
         self.assertIn("nope", str(e.exception))
 
+    def test_grid_order_has_every_duck(self):
+        self.assertEqual(sorted(weather.GRID_ORDER), sorted(weather.WEATHER))
+
     def test_tile_for_every_duck(self):
         self.assertEqual(set(weather.TILE), set(weather.WEATHER))
 

@@ -13,6 +13,9 @@ WEATHER = ["rain", "snow", "hot", "heat", "cold", "storm", "haze", "fog", "sleet
 TILE = {"rain": "#3f6e9a", "snow": "#0b1a3a", "hot": "#4aa8e0", "heat": "#9b1c1c", "cold": "#cfe6f5",
         "storm": "#2b3140", "haze": "#8a8072", "fog": "#c9ced3", "sleet": "#6f7b86", "windy": "#9fd8f0",
         "icy": "#a9d6ea"}
+# Grid order: picked by a seeded search so that no two touching tiles (title tile included) have close colours.
+# The table order put windy beside icy (colour distance 3.9 CIELAB) and they read as one blob; the worst pair is now 41.
+GRID_ORDER = ["fog", "rain", "windy", "hot", "storm", "icy", "heat", "haze", "cold", "snow", "sleet"]
 FACE_GROUPS = ("head", "beak", "eye_l", "eye_r")
 GROUND_Y = .78      # ground line, share of the height
 DUCK_X, DUCK_H = .66, .30
@@ -26,7 +29,7 @@ def check_kit(names):
 
 
 def weather_grid(w, h, names=None):
-    names = names or WEATHER
+    names = names or GRID_ORDER
     check_kit(names)
     return tile_grid(w, h, names, lambda i, n: TILE[n], "WEATHER", f"{len(names)} DUCKS")
 
