@@ -1,7 +1,7 @@
 """Duck wallpapers: compose kit ducks into phone and desktop wallpapers.
 
 Reads SVGs from the duck kit's out/ folder (read only; see find_kit). Writes <device>/svg and <device>/png here.
-Usage: python3 make.py [style ...]
+Usage: python3 make.py [--preview] [style ...]
 """
 import math
 import random
@@ -1102,9 +1102,10 @@ DESKTOP_STYLES = {"journey-work": journey_work, "journey-places": journey_places
 FOLDERS = {"iphone": "phone", "desktop": "desktop", "mac": "mac"}
 
 
-def out_paths(dev, name):
-    """phone/ and desktop/ each hold svg/ and png/."""
-    base = HERE / FOLDERS[dev]
+def out_paths(dev, name, preview=False):
+    """phone/ and desktop/ each hold svg/ and png/. Drafts (preview=True) go to preview/ (gitignored),
+    so the duck-picker watcher on desktop/png/ never sees them."""
+    base = HERE / ("preview" if preview else FOLDERS[dev])
     (base / "svg").mkdir(parents=True, exist_ok=True)
     (base / "png").mkdir(parents=True, exist_ok=True)
     return base / "svg" / f"{name}.svg", base / "png" / f"{name}.png"
@@ -1112,7 +1113,20 @@ def out_paths(dev, name):
 
 def main(names):
     import mac_classic                    # Mac OS X homages; imported here because it imports make
+    import weather
     DESKTOP_STYLES.update(mac_classic.STYLES)
+    DESKTOP_STYLES.update(weather.STYLES)
+    preview = "--preview" in names
+    names = [n for n in names if n != "--preview"]
+    if preview:                           # drafts: desktop-only styles named on the command line, nothing else
+        for name in names:
+            for dev in ("desktop", "mac"):
+                w, h = SIZES[dev]
+                svg, png = out_paths(dev, f"{name}-{dev}", preview=True)
+                svg.write_text(DESKTOP_STYLES[name](w, h))
+                subprocess.run(["resvg", str(svg), str(png)], check=True)
+                print("preview", png.name)
+        return
     if not names or "pair-set" in names:
         pair_set()
     if not names or "story-set" in names:
