@@ -77,8 +77,8 @@ flowchart LR
 
 | Path | Content |
 |---|---|
-| `wallpapers/desktop/png/<style>-desktop.png` | 22 desktop wallpapers, 3840 × 2160 (also fit 1920 × 1080) |
-| `wallpapers/mac/png/<style>-mac.png` | The same 22 styles at 2560 × 1600, for 13-inch MacBooks |
+| `wallpapers/desktop/png/<style>-desktop.png` | 34 desktop wallpapers, 3840 × 2160 (also fit 1920 × 1080) |
+| `wallpapers/mac/png/<style>-mac.png` | The same 34 styles at 2560 × 1600, for 13-inch MacBooks |
 | `wallpapers/phone/png/<style>-iphone.png` | 91 iPhone wallpapers, 1290 × 2796: 10 styles, a pair set and a story set |
 | `wallpapers/duo/png/duo-<design>-<screen>.png` | 42 iPhone Duo wallpapers: open, closed and upright for each design |
 | `wallpapers/sheet-*.png` | Contact sheets of each set |
@@ -101,6 +101,8 @@ Each PNG has an SVG twin in the matching `svg/` folder. The built wallpapers are
 | `solo`, `pair`, `macro` | One calm duck; two ducks on a split; an extreme close-up of the head | Minimal desktops, icons stay readable |
 | `flock` | A lattice of ducks, colour changes row by row | Patterned backgrounds |
 | `aurora`, `pond`, `sky` | Polar night; a duck in still water; a duck flying over water | Calm scenes |
+| `weather` | Pop-art grid of the 11 weather ducks, one tile colour per weather | A colourful, busy desktop |
+| `weather-<duck>` | One weather duck in a full-screen scene: rain, snow, hot, heat, cold, storm, haze, fog, sleet, windy, icy | A wallpaper for the season or the mood. The scenes do not follow the real weather |
 | `aqua-duck`, `leopard-duck`, `galaxy-duck`, `dune-duck` | Homages to Mac OS X era wallpapers: blue glass arcs, a space aurora, a galaxy, dunes | Nostalgia |
 
 **iPhone**
@@ -130,7 +132,7 @@ Each PNG has an SVG twin in the matching `svg/` folder. The built wallpapers are
 
 ```
 duck-screens/
-├── wallpapers/     make.py (all styles), mac_classic.py, sheet.py
+├── wallpapers/     make.py (all styles), mac_classic.py, weather.py, sheet.py
 ├── saver/          build_assets.py, preview/ (index.html, core.js, lib.js, modes/), shoot.sh, contact.py, push_mac.sh
 ├── tools/          make_media.py (README images)
 └── media/          README images

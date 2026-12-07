@@ -10,6 +10,8 @@ It finds the kit through `$DUCK_KIT`, or a `duck-mascot` checkout next to this r
 2. Make all wallpapers: `python3 make.py`.
 3. Make one style only: `python3 make.py aurora`.
 4. Make the contact sheets: `python3 sheet.py`.
+5. Make a draft of a desktop-only style: `python3 make.py --preview weather-rain`. Drafts go to `preview/` (not tracked).
+6. Test the weather styles: `python3 -m unittest test_weather`.
 
 The build uses only the Python standard library and `resvg`.
 
@@ -47,9 +49,11 @@ The build uses only the Python standard library and `resvg`.
 | journey-places-oldflag | The same, with the former Myanmar flag |
 | drawing | The blueprint as ink on drafting paper (light theme) |
 | exploded-blueprint | The exploded duck drawn on blueprint paper, with balloons and the parts legend |
-| hats | Pop-art grid of every Work duck in the kit (31 now) |
+| hats | Pop-art grid of every Work duck in the kit (32 now) |
 | places | Pop-art grid of every Places duck (19 now) |
 | seasons | Pop-art grid of every Seasons duck (26 now) on yellow tiles (the kit gives them non-yellow palettes for this) |
+| weather | Pop-art grid of the 11 weather ducks. Each tile has the colour of its weather. The order keeps touching tiles apart in colour |
+| `weather-<duck>` | One weather duck on the right third of the screen. Its weather fills the screen: rain, snow, hot, heat, cold, storm, haze, fog, sleet, windy, icy. The effects never cover the face |
 
 The grids read their ducks from the kit groups. `grid_shape()` picks the columns and rows from the duck count, so a new kit duck gets a tile at the next build.
 

@@ -1,7 +1,7 @@
 """Weather wallpapers (desktop + mac sizes): the weather grid and one scene per weather duck.
 
 The scenes are only to look at; they do not follow the real weather.
-Spec: notes/2026-12-06-weather-wallpapers-design.md. make.py merges STYLES into DESKTOP_STYLES.
+make.py merges STYLES into DESKTOP_STYLES.
 """
 import math
 import random
@@ -13,8 +13,8 @@ WEATHER = ["rain", "snow", "hot", "heat", "cold", "storm", "haze", "fog", "sleet
 TILE = {"rain": "#3f6e9a", "snow": "#0b1a3a", "hot": "#4aa8e0", "heat": "#9b1c1c", "cold": "#cfe6f5",
         "storm": "#2b3140", "haze": "#8a8072", "fog": "#c9ced3", "sleet": "#6f7b86", "windy": "#9fd8f0",
         "icy": "#a9d6ea"}
-# Grid order: picked by a seeded search so that no two touching tiles (title tile included) have close colours.
-# The table order put windy beside icy (colour distance 3.9 CIELAB) and they read as one blob; the worst pair is now 41.
+# Grid order: no two touching tiles (title tile included) have close colours (CIELAB distance 41 or more),
+# so neighbouring tiles never read as one blob. Re-check the order when a weather duck or tile colour changes.
 GRID_ORDER = ["fog", "rain", "windy", "hot", "storm", "icy", "heat", "haze", "cold", "snow", "sleet"]
 FACE_GROUPS = ("head", "beak", "eye_l", "eye_r")
 GROUND_Y = .78      # ground line, share of the height
