@@ -129,7 +129,7 @@ def ridge(w, h, base, amp, col, rnd, steps=9, op=1):
     for i in range(1, steps):
         pts.append((w * i / steps + rnd.uniform(-w * .03, w * .03), base - rnd.uniform(.2, 1) * amp))
     pts.append((w, base))
-    gy = h * GROUND_Y + 2
+    gy = h * GROUND_Y + h * .03   # below the lowest dip of the ground band, so no sky shows
     s = " ".join(f"{x:.0f},{y:.0f}" for x, y in pts)
     return f'<polygon points="{s} {w},{gy:.0f} 0,{gy:.0f}" fill="{col}" opacity="{op}"/>'
 
@@ -267,27 +267,55 @@ def snow_front(w, h, rnd, c):
     return o
 
 
+def flat_sun(cx, cy, r, core, halo, rings=3):
+    """Flat sun in the kit's style: a disc inside stepped halo rings (no rays, no blur)."""
+    o = [f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="{r * (1 + .32 * k):.0f}" fill="{halo}" opacity="{.16 + .1 * (rings - k):.2f}"/>'
+         for k in range(rings, 0, -1)]
+    return o + [f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="{r:.0f}" fill="{core}"/>']
+
+
+def dunes(w, h, rnd, base, amp, light, dark, n=6):
+    """Low-poly dunes: a long lit slope up to the crest, then a short steep shade slope (the slip face)."""
+    o = []
+    gy = h * GROUND_Y + h * .03   # below the lowest dip of the ground band, so no sky shows
+    for i in range(n):
+        wd = w * rnd.uniform(.26, .36)
+        x0 = w * i / (n - 1) - wd * .6 + rnd.uniform(-w * .03, w * .03)
+        cx, cy = x0 + wd * .72, base - amp * rnd.uniform(.45, 1)
+        o.append(f'<polygon points="{x0:.0f},{gy:.0f} {cx:.0f},{cy:.0f} {x0 + wd:.0f},{gy:.0f}" fill="{light}"/>')
+        o.append(f'<polygon points="{cx:.0f},{cy:.0f} {x0 + wd:.0f},{gy:.0f} {cx + wd*.04:.0f},{gy:.0f}" fill="{dark}"/>')
+    return o
+
+
+def shimmer(x, y, ln, amp, col, sw, op):
+    """Rising heat shimmer: a vertical zig-zag in a gradient that fades to the top (gradient id hw)."""
+    return wave_line(x, y, ln, amp, 4, "url(#hw)", sw, op, vertical=True)
+
+
 def hot_back(w, h, rnd, c):
-    o = sun(w * .2, h * .24, h * .11, "#ffe14d", 16, "#fff2a6")
-    o += cloud(w * .45, h * .16, h * .035, "#ffffff", .8) + cloud(w * .86, h * .26, h * .028, "#ffffff", .7)
-    o += [ridge(w, h, h * .72, h * .05, "#e2bb6a", rnd)]
+    o = flat_sun(w * .22, h * .26, h * .09, "#ffe14d", "#ffffff")
+    o += cloud(w * .48, h * .15, h * .03, "#ffffff", .85) + cloud(w * .88, h * .3, h * .024, "#ffffff", .75)
+    o += dunes(w, h, rnd, h * .76, h * .07, "#f3d08b", "#d9a656")
     return o
 
 
 def hot_front(w, h, rnd, c):
     o = []
-    for _ in range(14):
-        x, y = rnd.uniform(0, w), rnd.uniform(h * .80, h * .97)
-        o.append(wave_line(x, y, h * .07, h * .006, 3, "#fff7d6", h * .003, .55, vertical=True))
+    for _ in range(8):
+        x, y = rnd.uniform(0, w), rnd.uniform(h * .84, h * .97)
+        o.append(shimmer(x, y, h * .05, h * .005, "#fff7d6", h * .003, .7))
     return o
 
 
 def heat_back(w, h, rnd, c):
-    o = sun(w * .18, h * .62, h * .13, "#ff7a2e", 0, op=.9)
+    o = flat_sun(w * .18, h * .64, h * .12, "#ff7a2e", "#ff9a4d", 2)
     o += [ridge(w, h, h * .70, h * .07, "#5a1530", rnd), ridge(w, h, h * .75, h * .04, "#6e1a1a", rnd)]
-    for _ in range(16):
-        x, y = rnd.uniform(0, w), rnd.uniform(h * .3, h * .72)
-        o.append(wave_line(x, y, h * rnd.uniform(.08, .16), h * .008, 4, "#ff9a4d", h * .0035, rnd.uniform(.25, .55), vertical=True))
+    # heat rises in a few columns off the hot ground: three zig-zags side by side, fading to the top
+    for cx in (.08, .3, .44, .86, .97):
+        base = h * rnd.uniform(.66, .72)
+        ln = h * rnd.uniform(.22, .32)
+        for k in (-1, 0, 1):
+            o.append(shimmer(w * cx + k * h * .022, base, ln * (1 - .15 * abs(k)), h * .008, "#ff9a4d", h * .004, .75))
     return o
 
 
@@ -298,17 +326,32 @@ def heat_ground(w, h, rnd, c):
             f'<ellipse cx="{fx - w*.05:.0f}" cy="{fy + h*.03:.0f}" rx="{w*.025:.0f}" ry="{h*.006:.0f}" fill="#ffb3d3" opacity=".8"/>']
 
 
-def heat_front(w, h, rnd, c):
-    o = []
-    for _ in range(10):
-        x, y = rnd.uniform(0, w), rnd.uniform(h * .82, h * .98)
-        o.append(wave_line(x, y, h * .08, h * .008, 3, "#ffb36b", h * .004, .6, vertical=True))
+def cold_back(w, h, rnd, c):
+    """Cold, still morning: low pink-white sun, far hills, a frozen lake that mirrors them, bare birches."""
+    o = flat_sun(w * .28, h * .5, h * .05, "#fff6ec", "#ffe3d6", 2)
+    o += [ridge(w, h, h * .70, h * .10, "#c7cde3", rnd), ridge(w, h, h * .74, h * .05, "#b3bbd8", rnd)]
     return o
 
 
-def cold_back(w, h, rnd, c):
-    o = [ridge(w, h, h * .70, h * .09, "#b9d6ea", rnd), ridge(w, h, h * .75, h * .05, "#a7c9e1", rnd)]
-    o += sun(w * .3, h * .22, h * .05, "#ffffff", 0, op=.7)
+def cold_ground(w, h, rnd, c):
+    gy = h * GROUND_Y
+    lake = f'<ellipse cx="{w*.3:.0f}" cy="{gy + h*.08:.0f}" rx="{w*.26:.0f}" ry="{h*.06:.0f}" fill="#dfe6f4"/>'
+    o = [lake, f'<ellipse cx="{w*.3:.0f}" cy="{gy + h*.08:.0f}" rx="{w*.26:.0f}" ry="{h*.06:.0f}" fill="none" stroke="#ffffff" stroke-width="{h*.004:.1f}"/>']
+    for k in range(3):   # flat shine on the lake ice
+        x = w * (.18 + k * .09)
+        o.append(f'<line x1="{x:.0f}" y1="{gy + h*.1:.0f}" x2="{x + w*.04:.0f}" y2="{gy + h*.077:.0f}" stroke="#ffffff" '
+                 f'stroke-width="{h*.004:.1f}" stroke-linecap="round" opacity=".9"/>')
+    for x in (.05, .09, .52, .56, .93):   # bare birches: thin trunks, a few bare twigs
+        bx, top = w * x, gy - h * rnd.uniform(.25, .38)
+        d = [f"M{bx:.0f} {gy:.0f}V{top:.0f}"]
+        for t in (.3, .5, .7):
+            y = gy - (gy - top) * t
+            s = 1 if rnd.random() < .5 else -1
+            d.append(f"M{bx:.0f} {y:.0f}l{s*h*.03:.0f} {-h*.03:.0f}")
+        o.append(f'<path d="{"".join(d)}" stroke="#eef0f6" stroke-width="{h*.006:.1f}" stroke-linecap="round" fill="none"/>')
+        for t in (.2, .45, .62, .8):
+            y = gy - (gy - top) * t
+            o.append(f'<rect x="{bx - h*.003:.0f}" y="{y:.0f}" width="{h*.006:.1f}" height="{h*.006:.1f}" fill="#4b4f5c"/>')
     return o
 
 
@@ -426,9 +469,21 @@ def windy_front(w, h, rnd, c):
     return o
 
 
+def iceberg(x, base, wd, ht, light, dark, top):
+    """Faceted ice block: a lit left face, a shade right face, a pale top."""
+    px = x + wd * .45
+    return [f'<polygon points="{x:.0f},{base:.0f} {x + wd*.1:.0f},{base - ht*.75:.0f} {px:.0f},{base - ht:.0f} {px:.0f},{base:.0f}" fill="{light}"/>',
+            f'<polygon points="{px:.0f},{base - ht:.0f} {x + wd*.9:.0f},{base - ht*.7:.0f} {x + wd:.0f},{base:.0f} {px:.0f},{base:.0f}" fill="{dark}"/>',
+            f'<polygon points="{x + wd*.1:.0f},{base - ht*.75:.0f} {px:.0f},{base - ht:.0f} {x + wd*.9:.0f},{base - ht*.7:.0f} {px:.0f},{base - ht*.82:.0f}" fill="{top}"/>']
+
+
 def icy_back(w, h, rnd, c):
-    o = [ridge(w, h, h * .70, h * .11, "#8ec3dc", rnd), ridge(w, h, h * .75, h * .05, "#b6dcee", rnd)]
-    return o + sun(w * .2, h * .2, h * .045, "#ffffff", 0, op=.8)
+    """Glacier: faceted ice blocks on the horizon under a clear deep-blue sky."""
+    o = []
+    gy = h * GROUND_Y + h * .03   # below the lowest dip of the ground band, so no sky shows
+    for x, wd, ht in ((-.02, .2, .2), (.16, .14, .13), (.38, .22, .24), (.78, .18, .17), (.9, .16, .22)):
+        o += iceberg(w * x, gy, w * wd, h * ht, "#e9f6fc", "#9ccde4", "#ffffff")
+    return o
 
 
 def icy_ground(w, h, rnd, c):
@@ -459,10 +514,12 @@ SCENES = {
     "rain": dict(sky=[(0, "#4d6a88"), (1, "#8fa8c0")], ground=("#2f4f6b", "#203a52"), back=rain_back, low=rain_ground, front=rain_front),
     "snow": dict(sky=[(0, "#02040f"), (.6, "#0b1a3a"), (1, "#16325c")], ground=("#dfe8f5", "#b8c6dc"), back=snow_back,
                  low=snow_ground, front=snow_front),
-    "hot": dict(sky=[(0, "#2f8fd6"), (1, "#bfe6ff")], ground=("#f1d18a", "#d9a94f"), back=hot_back, front=hot_front),
+    "hot": dict(sky=[(0, "#2f8fd6"), (1, "#bfe6ff")], ground=("#f1d18a", "#d9a94f"), back=hot_back, front=hot_front,
+                hw=("#fff7d6", "#fff7d6")),
     "heat": dict(sky=[(0, "#2a1240"), (.55, "#6b1a3e"), (1, "#c2361f")], ground=("#4a1010", "#2e0808"), back=heat_back,
-                 low=heat_ground, front=heat_front),
-    "cold": dict(sky=[(0, "#cfe6f5"), (1, "#eef7fc")], ground=("#f4fbff", "#cfe6f5"), back=cold_back, front=cold_front),
+                 low=heat_ground, hw=("#ff9a4d", "#ff7a2e")),
+    "cold": dict(sky=[(0, "#b9c4e0"), (.7, "#e9e4ef"), (1, "#f8e6df")], ground=("#f3f4f9", "#d4d8e8"), back=cold_back,
+                 low=cold_ground, front=cold_front),
     "storm": dict(sky=[(0, "#141824"), (.6, "#2b3140"), (1, "#424a5e")], ground=("#1f2430", "#12151d"), back=storm_back,
                   front=storm_front),
     "haze": dict(sky=[(0, "#7a7062"), (1, "#b3a792")], ground=("#7d725f", "#5e5546"), back=haze_back, front=haze_front),
@@ -470,7 +527,7 @@ SCENES = {
     "sleet": dict(sky=[(0, "#56616b"), (1, "#8f9ba6")], ground=("#aab4bd", "#7d8892"), back=sleet_back, low=sleet_ground,
                   front=sleet_front),
     "windy": dict(sky=[(0, "#6fc3ea"), (1, "#cdeefa")], ground=("#8ccf74", "#5f9e4b"), back=windy_back, front=windy_front),
-    "icy": dict(sky=[(0, "#a9d6ea"), (1, "#e6f4fa")], ground=("#d6eef8", "#a9d6ea"), back=icy_back, low=icy_ground),
+    "icy": dict(sky=[(0, "#1f78b4"), (.7, "#7cc0e4"), (1, "#bfe3f3")], ground=("#d6eef8", "#a9d6ea"), back=icy_back, low=icy_ground),
 }
 SEEDS = {n: 101 + i for i, n in enumerate(WEATHER)}
 
@@ -512,7 +569,10 @@ def scene(w, h, name):
     ink = "#ffffff" if name in ("snow", "storm", "heat", "rain", "sleet", "haze") else "#1d2a38"
     o.append(text(w * .05, h * .92, f"WEATHER · {name.upper()}", h * .019, ink, MONO, 500, "start",
                   'letter-spacing="5" opacity=".7"'))
-    return doc(w, h, "".join(o), sky(S["sky"]) + BLUR.format(h * .02, h * .007))
+    hw = S.get("hw", ("#fff", "#fff"))
+    grad = (f'<linearGradient id="hw" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{hw[1]}"/>'
+            f'<stop offset="1" stop-color="{hw[0]}" stop-opacity="0"/></linearGradient>')
+    return doc(w, h, "".join(o), sky(S["sky"]) + BLUR.format(h * .02, h * .007) + grad)
 
 
 STYLES = {"weather": weather_grid}
