@@ -1,7 +1,7 @@
 {
  "format": "stamp/1",
  "source": "duck-screens-wallpapers",
- "hash": "8497a0a840c86795",
+ "hash": "2ed4e4cefd2c57a3",
  "count": 411,
  "items": {
   "desktop/png/aqua-duck-desktop.png": "40c4103751292114",
@@ -418,7 +418,7 @@
  },
  "inputs": {
   "duck-mascot": {
-   "hash": "9d9546df2c90a5e5",
+   "hash": "236f1666be46b8a6",
    "from": "~/Sandbox/duck_mascot/out/stamp.json"
   }
  }
