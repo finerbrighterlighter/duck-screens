@@ -1,7 +1,7 @@
 {
  "format": "stamp/1",
  "source": "duck-screens-wallpapers",
- "hash": "2ed4e4cefd2c57a3",
+ "hash": "a16c10648c846f83",
  "count": 411,
  "items": {
   "desktop/png/aqua-duck-desktop.png": "40c4103751292114",
@@ -13,7 +13,7 @@
   "desktop/png/exploded-desktop.png": "4a6a44dfbd15e0ac",
   "desktop/png/flock-desktop.png": "8cabe480a917a987",
   "desktop/png/galaxy-duck-desktop.png": "8d312cc4ef3e13ba",
-  "desktop/png/hats-desktop.png": "10584124ba12825f",
+  "desktop/png/hats-desktop.png": "e80974cbc16c5702",
   "desktop/png/journey-places-desktop.png": "6a45b3fea85990b9",
   "desktop/png/journey-places-oldflag-desktop.png": "4e396e2fe0938c7b",
   "desktop/png/journey-work-desktop.png": "20f6365e7de90b8e",
@@ -47,7 +47,7 @@
   "desktop/svg/exploded-desktop.svg": "db8b63d35a43ec98",
   "desktop/svg/flock-desktop.svg": "eb842ef16bfdef7e",
   "desktop/svg/galaxy-duck-desktop.svg": "04fa120aaea3f00f",
-  "desktop/svg/hats-desktop.svg": "c089cc0e36c427a6",
+  "desktop/svg/hats-desktop.svg": "7fe373d884036182",
   "desktop/svg/journey-places-desktop.svg": "d1e7878a359e232e",
   "desktop/svg/journey-places-oldflag-desktop.svg": "25bc99e17d6812d3",
   "desktop/svg/journey-work-desktop.svg": "f7669947aef9fe51",
@@ -165,7 +165,7 @@
   "mac/png/exploded-mac.png": "38d1ec38dc30ecdd",
   "mac/png/flock-mac.png": "3cdbed4c4d2045e2",
   "mac/png/galaxy-duck-mac.png": "6a92255ba5a90bea",
-  "mac/png/hats-mac.png": "ede31196ab0a0d6a",
+  "mac/png/hats-mac.png": "27ae3ed1cf5f9c7b",
   "mac/png/journey-places-mac.png": "8c4e2ab7c8944550",
   "mac/png/journey-places-oldflag-mac.png": "632a2fd0957d87b3",
   "mac/png/journey-work-mac.png": "0c949e2a761fa8c7",
@@ -199,7 +199,7 @@
   "mac/svg/exploded-mac.svg": "7f70097d148bd40a",
   "mac/svg/flock-mac.svg": "144e66af511309fb",
   "mac/svg/galaxy-duck-mac.svg": "ce3c6fd6eacef3fa",
-  "mac/svg/hats-mac.svg": "ec9db90bffa05ebe",
+  "mac/svg/hats-mac.svg": "12751b82586b7f12",
   "mac/svg/journey-places-mac.svg": "21131316f5aefba0",
   "mac/svg/journey-places-oldflag-mac.svg": "7b60b81c495e2dd7",
   "mac/svg/journey-work-mac.svg": "1b5053cb72c39b94",
@@ -406,19 +406,19 @@
   "phone/svg/story-portal-myanmar-thailand-iphone.svg": "25bd0f66cfbdf258",
   "phone/svg/story-portal-phd-student-phd-defended-iphone.svg": "d4ec439b47d0d622",
   "phone/svg/story-portal-thailand-norway-iphone.svg": "0fb341a4ecabbf75",
-  "sheet-desktop.png": "de496db3eb8ce3a4",
+  "sheet-desktop.png": "7b560ae695ef7360",
   "sheet-duo-mirror-1.png": "b3e216652493dfd3",
   "sheet-duo-mirror-2.png": "dcc57e17aa624cfd",
   "sheet-duo.png": "e6eaae70790ae5ec",
   "sheet-iphone.png": "2e0614e109bd7aa4",
-  "sheet-mac.png": "38ecec158d0bf0b6",
+  "sheet-mac.png": "c6e385040c301f5b",
   "sheet-pair-1.png": "ba8f7cc217fb3bc4",
   "sheet-pair-2.png": "0519a9b414b7cda6",
   "sheet-story.png": "bdefc9b4b36cefad"
  },
  "inputs": {
   "duck-mascot": {
-   "hash": "236f1666be46b8a6",
+   "hash": "9d9546df2c90a5e5",
    "from": "~/Sandbox/duck_mascot/out/stamp.json"
   }
  }
