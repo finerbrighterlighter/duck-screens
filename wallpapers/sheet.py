@@ -66,3 +66,6 @@ duo_sheet("sheet-duo-mirror-1", ("mirror-classic", "mirror-dentist-data-engineer
                                  "mirror-phd-student-phd-defended", "mirror-thailand-norway"))
 duo_sheet("sheet-duo-mirror-2", ("mirror-myanmar-norway", "mirror-myanmar-oldflag-norway", "mirror-myanmar-thailand",
                                  "mirror-myanmar-thailand-flags", "mirror-myanmar-oldflag-thailand-flags"))
+
+import make  # noqa: E402  (refresh the stamp: the sheets are items too)
+make.write_stamp()

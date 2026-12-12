@@ -1148,5 +1148,23 @@ def main(names):
             print("ok", png.name)
 
 
+IMAGE_DIRS = ("phone", "desktop", "mac", "duo")   # tracked art; preview/ and ops/ stay out of the stamp
+
+
+def write_stamp():
+    """wallpapers/stamp.json (format stamp/1, ../tools/STAMP.md): one item per tracked image (the device
+    folders + the contact sheets), input duck-mascot = the kit stamp the images were built from."""
+    sys.path.insert(0, str(HERE.parent / "tools"))
+    import stamp
+    files = [f for d in IMAGE_DIRS for f in (HERE / d).rglob("*") if f.is_file()] + list(HERE.glob("sheet-*.png"))
+    items = {f.relative_to(HERE).as_posix(): stamp.item_hash(f.read_bytes()) for f in files}
+    st = stamp.write_stamp(HERE / "stamp.json", "duck-screens-wallpapers", items,
+                           {"duck-mascot": find_kit() / "out" / "stamp.json"})
+    print(f"stamp {st['hash']} ({st['count']} files, kit {st['inputs']['duck-mascot']['hash']})")
+    return st
+
+
 if __name__ == "__main__":
     main(sys.argv[1:])
+    if "--preview" not in sys.argv:
+        write_stamp()
